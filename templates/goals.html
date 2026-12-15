@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title fade">Financial Goals 🎯</h1>
+
+<div style="display: flex; gap: 40px; flex-wrap: wrap;" class="fade">
+    <div style="flex: 2;">
+        <!-- Goals List -->
+        <div class="cards" style="grid-template-columns: 1fr;">
+            {% for g in goals %}
+            <div class="glass" style="padding: 20px; position: relative;">
+                <h3 style="color: var(--primary); margin-bottom: 5px;">{{ g[2] }}</h3>
+                <p style="font-size: 14px; opacity: 0.8; margin-bottom: 15px;">Target: ₹{{ g[3] }} | Deadline: {{ g[5] }}</p>
+                
+                <!-- Progress Bar -->
+                {% set percent = (g[4] / g[3] * 100) if g[3] > 0 else 0 %}
+                <div style="background: var(--glass-border); border-radius: 10px; height: 15px; width: 100%; overflow: hidden; margin-bottom: 10px;">
+                    <div style="background: var(--success); height: 100%; width: {{ percent }}%; transition: width 0.5s;"></div>
+                </div>
+                <p style="font-size: 13px; font-weight: bold;">₹{{ g[4] }} / ₹{{ g[3] }} ({{ "%.1f"|format(percent) }}%)</p>
+                
+                <a href="/delete_goal/{{ g[0] }}" class="delete" style="position: absolute; top: 20px; right: 20px;"><i class="fa fa-trash"></i></a>
+            </div>
+            {% else %}
+            <p style="opacity: 0.5;">No goals set yet. Start dreaming big!</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div style="flex: 1; min-width: 300px;">
+        <!-- Add Goal Form -->
+        <div class="form-box glass" style="margin: 0; padding: 30px; text-align: left;">
+            <h3 style="margin-bottom: 20px;">Create a Goal</h3>
+            <form method="POST" action="/add_goal">
+                <label style="font-weight: 600; font-size: 14px;">Goal Name</label>
+                <input type="text" name="goal_name" placeholder="e.g. New Laptop" required style="width: 100%; margin-bottom: 15px;">
+                
+                <label style="font-weight: 600; font-size: 14px;">Target Amount (₹)</label>
+                <input type="number" name="target_amount" placeholder="50000" required style="width: 100%; margin-bottom: 15px;">
+                
+                <label style="font-weight: 600; font-size: 14px;">Current Savings (₹)</label>
+                <input type="number" name="current_amount" placeholder="0" required style="width: 100%; margin-bottom: 15px;">
+                
+                <label style="font-weight: 600; font-size: 14px;">Target Date</label>
+                <input type="date" name="deadline" required style="width: 100%; margin-bottom: 20px;">
+                
+                <button class="btn" style="width: 100%;"><i class="fa fa-plus"></i> Set Goal</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

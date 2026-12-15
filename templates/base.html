@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Trackify</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- DataTables CSS & jQuery -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+</head>
+
+<body>
+
+{% if session.get('user_id') or current_user %}
+<div class="sidebar glass fade">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 40px; white-space: nowrap;">
+        <div class="dynamic-logo" style="font-size: 28px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.1);">💰</div>
+        <h2 style="font-size: 20px; margin-bottom: 0;">Expense Trackify</h2>
+    </div>
+
+    <a href="/dashboard"><i class="fa fa-chart-pie"></i> Dashboard</a>
+    <a href="/incomes"><i class="fa fa-arrow-up" style="color: var(--success);"></i> Incomes</a>
+    <a href="/expenses"><i class="fa fa-arrow-down" style="color: var(--danger);"></i> Expenses</a>
+    <a href="/keeper"><i class="fa fa-piggy-bank" style="color: var(--warning);"></i> Keeper</a>
+    <a href="#" onclick="openExportModal(event)"><i class="fa fa-file-export" style="color: var(--primary-light);"></i> Export CSV</a>
+    <a href="/settings"><i class="fa fa-cog" style="color: gray;"></i> Settings</a>
+    <button onclick="toggleDark()"><i class="fa fa-moon"></i> Theme</button>
+    
+    <div style="margin-top: auto;">
+        <a href="/logout" style="color: var(--danger);"><i class="fa fa-sign-out-alt"></i> Logout</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Export CSV Modal -->
+<div id="exportModal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); backdrop-filter: blur(8px); justify-content: center; align-items: center;">
+    <div class="glass-opaque" style="padding: 30px; border-radius: 20px; max-width: 400px; width: 90%; text-align: left; box-shadow: 0 15px 35px rgba(0,0,0,0.3); border: 1px solid var(--glass-border); display: flex; flex-direction: column; gap: 15px;">
+        <h3 style="margin: 0; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; color: var(--text-main);">
+            <i class="fa fa-file-export" style="color: var(--primary);"></i> Export CSV Report
+        </h3>
+        <p style="font-size: 14px; opacity: 0.8; margin: 0; color: var(--text-main); line-height: 1.4;">Select date range to filter the exported transactions (includes incomes, expenses, and keeper vault history). Leave blank to export all history.</p>
+        <form action="/export" method="GET" style="display: flex; flex-direction: column; gap: 15px; margin: 0;">
+            <div class="form-group" style="margin: 0; display: flex; flex-direction: column; gap: 5px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-main);">From Date</label>
+                <input type="date" name="from_date" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);">
+            </div>
+            <div class="form-group" style="margin: 0; display: flex; flex-direction: column; gap: 5px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-main);">To Date</label>
+                <input type="date" name="to_date" style="width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);">
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
+                <button type="button" class="btn" style="background: rgba(220, 220, 220, 0.2); color: var(--text-main); border: 1px solid var(--glass-border); box-shadow: none; padding: 10px 20px; border-radius: 8px; font-weight: 600;" onclick="closeExportModal()">Cancel</button>
+                <button type="submit" class="btn" style="padding: 10px 20px; border-radius: 8px; font-weight: 600;"><i class="fa fa-download"></i> Export</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openExportModal(event) {
+    if (event) event.preventDefault();
+    document.getElementById('exportModal').style.display = 'flex';
+}
+function closeExportModal() {
+    document.getElementById('exportModal').style.display = 'none';
+}
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    var modal = document.getElementById('exportModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

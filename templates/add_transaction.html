@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="title fade">Add New Entry</h2>
+
+<div class="form-box glass fade" style="position: relative;">
+    <button type="button" id="voiceBtn" class="btn" style="position: absolute; top: 10px; right: 10px; padding: 10px; border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center;" title="Use Voice Input (e.g. 'Add 500 for Food')">
+        <i class="fa fa-microphone"></i>
+    </button>
+    <p id="voiceStatus" style="font-size: 13px; color: var(--primary); margin-bottom: 10px; display: none; font-weight: bold;"><i class="fa fa-spinner fa-spin"></i> Listening...</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label style="font-weight: 600; font-size: 14px; opacity: 0.8;">Amount</label>
+            <input type="number" name="amount" placeholder="e.g. 500" required>
+        </div>
+        
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label style="font-weight: 600; font-size: 14px; opacity: 0.8;">Type</label>
+            <select name="type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label style="font-weight: 600; font-size: 14px; opacity: 0.8;">Category</label>
+            <select name="category" required>
+                <option value="Food & Dining">Food & Dining</option>
+                <option value="Transport">Transport</option>
+                <option value="Rent & Utilities">Rent & Utilities</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Salary">Salary (Income)</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 15px; text-align: left;">
+            <label style="font-weight: 600; font-size: 14px; opacity: 0.8;">Date</label>
+            <input type="date" name="date" required>
+        </div>
+
+        <div style="margin-bottom: 25px; text-align: left;">
+            <label style="font-weight: 600; font-size: 14px; opacity: 0.8;">Receipt / Bill (Optional)</label>
+            <input type="file" name="receipt" accept=".png,.jpg,.jpeg,.pdf" style="padding: 10px;">
+        </div>
+
+        <button class="btn"><i class="fa fa-plus"></i> Save Transaction</button>
+    </form>
+</div>
+
+<script>
+    const voiceBtn = document.getElementById('voiceBtn');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const amountInput = document.querySelector('input[name="amount"]');
+    const categorySelect = document.querySelector('select[name="category"]');
+    
+    if ('webkitSpeechRecognition' in window) {
+        const recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        voiceBtn.onclick = function() {
+            recognition.start();
+            voiceStatus.style.display = 'block';
+        };
+
+        recognition.onresult = function(event) {
+            voiceStatus.style.display = 'none';
+            const transcript = event.results[0][0].transcript.toLowerCase();
+            
+            // Example: "add 500 for food"
+            const amountMatch = transcript.match(/\d+/);
+            if (amountMatch) {
+                amountInput.value = amountMatch[0];
+            }
+            
+            const categories = Array.from(categorySelect.options).map(opt => opt.value.toLowerCase());
+            for (let cat of categories) {
+                if (transcript.includes(cat.split(' ')[0])) { 
+                    const foundOpt = Array.from(categorySelect.options).find(opt => opt.value.toLowerCase() === cat);
+                    if(foundOpt) categorySelect.value = foundOpt.value;
+                    break;
+                }
+            }
+            
+            document.querySelector('input[name="date"]').valueAsDate = new Date();
+        };
+
+        recognition.onerror = function() {
+            voiceStatus.style.display = 'none';
+            alert('Voice recognition error. Please try again.');
+        };
+    } else {
+        voiceBtn.style.display = 'none';
+    }
+</script>
+
+{% endblock %}

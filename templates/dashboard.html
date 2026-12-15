@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header fade">
+    <h1 class="title">Dashboard Overview</h1>
+    <p class="subtitle">A quick glance at your financial health.</p>
+</div>
+
+{% if warning %}
+<div class="alerts-container fade">
+    <div class="alert alert-warning">
+        <i class="fa fa-exclamation-triangle"></i> 
+        <span>{{ warning }}</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- Live Activity Ticker -->
+<div class="ticker-wrap fade">
+    <div class="ticker-heading"><i class="fa fa-bolt"></i> Live Activity</div>
+    <div class="ticker">
+        <div class="ticker__track">
+            <!-- First Set -->
+            <div class="ticker__item"><i class="fa fa-check-circle" style="color:var(--primary)"></i> Dashboard Live</div>
+            {% for d in recent_transactions %}
+                <div class="ticker__item">
+                    {% if d.type == 'income' %}
+                        <i class="fa fa-arrow-up" style="color:var(--success)"></i> Received ₹{{ d.amount }} for {{ d.title }}
+                    {% elif d.type == 'expense' %}
+                        <i class="fa fa-arrow-down" style="color:var(--danger)"></i> Spent ₹{{ d.amount }} on {{ d.title }}
+                    {% elif d.type == 'keeper_deposit' %}
+                        <i class="fa fa-piggy-bank" style="color:var(--warning)"></i> Saved ₹{{ d.amount }} in Keeper Vault
+                    {% elif d.type == 'keeper_withdraw' %}
+                        <i class="fa fa-wallet" style="color:var(--success)"></i> Withdrew ₹{{ d.amount }} from Keeper Vault
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="ticker__item"><i class="fa fa-piggy-bank" style="color:var(--warning)"></i> Keeper Savings: ₹{{ "%.2f"|format(keeper_balance) }}</div>
+            
+            <!-- Duplicate Set for Seamless Loop -->
+            <div class="ticker__item"><i class="fa fa-check-circle" style="color:var(--primary)"></i> Dashboard Live</div>
+            {% for d in recent_transactions %}
+                <div class="ticker__item">
+                    {% if d.type == 'income' %}
+                        <i class="fa fa-arrow-up" style="color:var(--success)"></i> Received ₹{{ d.amount }} for {{ d.title }}
+                    {% elif d.type == 'expense' %}
+                        <i class="fa fa-arrow-down" style="color:var(--danger)"></i> Spent ₹{{ d.amount }} on {{ d.title }}
+                    {% elif d.type == 'keeper_deposit' %}
+                        <i class="fa fa-piggy-bank" style="color:var(--warning)"></i> Saved ₹{{ d.amount }} in Keeper Vault
+                    {% elif d.type == 'keeper_withdraw' %}
+                        <i class="fa fa-wallet" style="color:var(--success)"></i> Withdrew ₹{{ d.amount }} from Keeper Vault
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div class="ticker__item"><i class="fa fa-piggy-bank" style="color:var(--warning)"></i> Keeper Savings: ₹{{ "%.2f"|format(keeper_balance) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="summary-cards fade">
+    <div class="summary-card income-card">
+        <div class="card-icon"><i class="fa fa-arrow-up"></i></div>
+        <div class="card-details">
+            <span>Total Income</span>
+            <h3>₹{{ "%.2f"|format(total_income) }}</h3>
+        </div>
+    </div>
+    <div class="summary-card expense-card">
+        <div class="card-icon"><i class="fa fa-arrow-down"></i></div>
+        <div class="card-details">
+            <span>Total Expense</span>
+            <h3>₹{{ "%.2f"|format(total_expenses) }}</h3>
+        </div>
+    </div>
+    <div class="summary-card balance-card">
+        <div class="card-icon"><i class="fa fa-wallet"></i></div>
+        <div class="card-details">
+            <span>Current Balance</span>
+            <h3>₹{{ "%.2f"|format(balance) }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid fade">
+    <!-- Main Column -->
+    <div class="main-column">
+        <div class="glass dashboard-panel">
+            <div class="panel-header">
+                <h3><i class="fa fa-list"></i> Recent Transactions</h3>
+                <a href="/expenses" class="view-all-link">View All</a>
+            </div>
+            
+            <div class="table-container">
+                <table class="premium-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in recent_transactions %}
+                        <tr>
+                            <td>
+                                {% if d.type == 'income' %}
+                                    <span class="badge badge-success"><i class="fa fa-arrow-up"></i> Income</span>
+                                {% elif d.type == 'expense' %}
+                                    <span class="badge badge-danger"><i class="fa fa-arrow-down"></i> Expense</span>
+                                {% elif d.type == 'keeper_deposit' %}
+                                    <span class="badge" style="background: rgba(253, 203, 110, 0.15); color: #e1b12c;"><i class="fa fa-arrow-down"></i> To Keeper</span>
+                                {% elif d.type == 'keeper_withdraw' %}
+                                    <span class="badge" style="background: rgba(253, 203, 110, 0.15); color: #e1b12c;"><i class="fa fa-arrow-up"></i> From Keeper</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 600;">{{ d.title }}</td>
+                            <td>
+                                <div class="cat-info">
+                                    {% if d.icon %}
+                                    <div class="cat-icon" style="background: {{ d.color }}20; color: {{ d.color }}; width: 28px; height: 28px; font-size: 12px;">
+                                        <i class="{{ d.icon }}"></i>
+                                    </div>
+                                    {% endif %}
+                                    <span>{{ d.category }}</span>
+                                </div>
+                            </td>
+                            <td style="font-weight: bold; color: {% if d.type == 'income' or d.type == 'keeper_withdraw' %}var(--success){% else %}var(--danger){% endif %};">
+                                {% if d.type == 'income' or d.type == 'keeper_withdraw' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(d.amount) }}
+                            </td>
+                            <td style="font-size: 13px; opacity: 0.8;">{{ d.date }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; opacity: 0.5; padding: 30px;">No recent transactions available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="glass dashboard-panel">
+            <div class="panel-header">
+                <h3><i class="fa fa-chart-bar"></i> Summary</h3>
+            </div>
+            <div style="padding: 10px;">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Column -->
+    <div class="sidebar-column">
+        <div class="glass dashboard-panel chart-panel">
+            <div class="panel-header" style="justify-content: center;">
+                <h3><i class="fa fa-chart-pie"></i> Expenses by Category</h3>
+            </div>
+            <div class="doughnut-wrap">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="glass dashboard-panel budget-panel">
+            <div class="panel-header">
+                <h3><i class="fa fa-piggy-bank"></i> Keeper Savings</h3>
+            </div>
+            
+            <div class="budget-stats">
+                <div class="stat">
+                    <span>Total Saved</span>
+                    <h4 style="color: var(--success); font-size: 28px;">₹{{ "%.2f"|format(keeper_balance) }}</h4>
+                </div>
+            </div>
+            
+            <p style="opacity: 0.7; margin-top: 10px; font-size: 14px;">Your personal savings vault. Deposit money here to keep it separate from your regular spending.</p>
+            <a href="/keeper" class="btn btn-primary" style="margin-top: 20px; display: inline-block; text-decoration: none;"><i class="fa fa-arrow-right"></i> Manage Keeper</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Expense Category Chart
+    const expenseLabels = [
+        {% for e in chart_expenses %} "{{ e.name }}", {% endfor %}
+    ];
+    const expenseData = [
+        {% for e in chart_expenses %} {{ e.total }}, {% endfor %}
+    ];
+    const expenseColors = [
+        {% for e in chart_expenses %} "{{ e.color }}", {% endfor %}
+    ];
+
+    if (expenseLabels.length > 0) {
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        window.myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: expenseLabels,
+                datasets: [{
+                    data: expenseData,
+                    backgroundColor: expenseColors,
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: 'var(--text-main)' }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('expenseChart').parentElement.innerHTML += "<p style='text-align:center; opacity:0.6;'>No expenses yet.</p>";
+        document.getElementById('expenseChart').style.display = 'none';
+    }
+
+    // Monthly Summary Chart (Bar Chart)
+    const monthlyLabels = [
+        {% for m in monthly_summary %} "{{ m.month }}", {% endfor %}
+    ];
+    const monthlyIncome = [
+        {% for m in monthly_summary %} {{ m.income }}, {% endfor %}
+    ];
+    const monthlyExpense = [
+        {% for m in monthly_summary %} {{ m.expenses }}, {% endfor %}
+    ];
+
+    if (monthlyLabels.length > 0) {
+        const ctx2 = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: monthlyIncome,
+                        backgroundColor: '#00b894',
+                        borderRadius: 5
+                    },
+                    {
+                        label: 'Expense',
+                        data: monthlyExpense,
+                        backgroundColor: '#ff7675',
+                        borderRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: 'var(--text-main)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'var(--text-main)' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: 'var(--text-main)' }
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('monthlyChart').parentElement.innerHTML += "<p style='text-align:center; opacity:0.6;'>No data available.</p>";
+        document.getElementById('monthlyChart').style.display = 'none';
+    }
+</script>
+
+{% endblock %}

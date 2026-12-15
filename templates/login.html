@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-wrapper fade">
+    <div class="auth-box glass-opaque">
+        <!-- Left Side: Branding -->
+        <div class="auth-branding">
+            <div class="branding-content">
+                <h1>Expense Trackify</h1>
+                <p>Master your finances, track your spending, and achieve your financial goals.</p>
+            </div>
+            <div class="branding-overlay"></div>
+        </div>
+        
+        <!-- Right Side: Form -->
+        <div class="auth-form-container">
+            <h2>Welcome Back!</h2>
+            <p class="auth-subtitle">Please enter your details to sign in.</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="warning fade" style="{% if category == 'success' %}background: rgba(0, 184, 148, 0.2); color: var(--success); border-color: rgba(0, 184, 148, 0.3);{% elif category == 'danger' %}background: rgba(255, 118, 117, 0.2); color: var(--danger); border-color: rgba(255, 118, 117, 0.3);{% endif %} margin-bottom: 20px; padding: 12px; border-radius: 8px; border: 1px solid;">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            
+            <form method="POST" class="auth-form" autocomplete="off">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fa fa-envelope"></i>
+                        <input type="text" name="username" placeholder="Enter your email" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly');">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-with-icon">
+                        <i class="fa fa-lock"></i>
+                        <input type="password" name="password" placeholder="Enter your password" required autocomplete="off" readonly onfocus="this.removeAttribute('readonly');">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-block" style="width: 100%; margin-top: 10px; padding: 15px; font-size: 16px;">Sign In</button>
+                <div style="text-align: right; margin-top: 15px;">
+                    <a href="/forgot_password" style="color: var(--primary); text-decoration: none; font-size: 14px;"><i class="fa fa-key"></i> Forgot Password?</a>
+                </div>
+            </form>
+
+            <p class="auth-link">Don't have an account? <a href="/register">Register here</a></p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.querySelector('input[name="username"]');
+    if (emailInput) {
+        emailInput.addEventListener('input', function() {
+            const email = this.value.trim().toLowerCase();
+            if (!email) {
+                this.setCustomValidity('');
+                return;
+            }
+            if (!email.includes('@')) {
+                this.setCustomValidity('Email is not valid');
+                return;
+            }
+            const parts = email.split('@');
+            if (parts.length !== 2 || !parts[0] || !parts[1]) {
+                this.setCustomValidity('Email is not valid');
+                return;
+            }
+            const domain = parts[1];
+            const allowedDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'icloud.com', 'hotmail.com'];
+            const allowedSuffixes = ['.ac.in', '.in', '.org'];
+            
+            let isValid = false;
+            if (allowedDomains.includes(domain)) {
+                isValid = true;
+            } else {
+                for (const suffix of allowedSuffixes) {
+                    if (domain.endsWith(suffix)) {
+                        isValid = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!isValid) {
+                this.setCustomValidity('Email is not valid');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

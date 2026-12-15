@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title fade">Expenses</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="warning fade" style="{% if category == 'success' %}background: rgba(0, 184, 148, 0.2); color: var(--success); border-color: rgba(0, 184, 148, 0.3);{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div style="display: flex; gap: 40px; flex-wrap: wrap;" class="fade">
+    <div style="flex: 2;">
+        <!-- Filters -->
+        <div class="glass" style="padding: 20px; margin-bottom: 20px;">
+            <form method="GET" class="filter-box" style="margin: 0; align-items: center;">
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                        <option value="{{ c.name }}" {% if request.args.get('category') == c.name %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="font-size: 14px; font-weight: 600; opacity: 0.8; margin: 0; white-space: nowrap;">From:</label>
+                    <input type="date" name="from_date" value="{{ request.args.get('from_date') or '' }}">
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="font-size: 14px; font-weight: 600; opacity: 0.8; margin: 0; white-space: nowrap;">To:</label>
+                    <input type="date" name="to_date" value="{{ request.args.get('to_date') or '' }}">
+                </div>
+                <button class="btn"><i class="fa fa-filter"></i> Filter</button>
+                {% if request.args.get('category') or request.args.get('from_date') or request.args.get('to_date') %}
+                    <a href="/expenses" class="btn" style="background: linear-gradient(135deg, var(--danger), #ff7675); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(255, 118, 117, 0.3); color: white;"><i class="fa fa-times-circle"></i> Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="glass" style="padding: 20px;">
+            <table id="expTable" class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Receipt</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in expenses %}
+                    <tr>
+                        <td>{{ e.date }}</td>
+                        <td>{{ e.title }}</td>
+                        <td>
+                            {% if e.icon %}<i class="{{ e.icon }}" style="color: {{ e.color }}"></i>{% endif %}
+                            {{ e.category_name }}
+                        </td>
+                        <td>{{ e.payment_method }}</td>
+                        <td style="color: var(--danger); font-weight: bold;">₹{{ e.amount }}</td>
+                        <td>
+                            {% if e.receipt_path %}
+                                <a href="/static/uploads/{{ e.receipt_path }}" target="_blank" style="color: var(--primary); text-decoration: none;"><i class="fa fa-file-image"></i> View</a>
+                            {% else %}
+                                <span style="opacity: 0.5;">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/delete_expense/{{ e.id }}" method="POST" style="display:inline;">
+                                <button type="submit" class="delete" style="border:none; cursor:pointer;"><i class="fa fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Expense Form -->
+    <div style="flex: 1; min-width: 300px;">
+        <div class="glass" style="padding: 30px;">
+            <h3 style="margin-bottom: 20px;"><i class="fa fa-plus-circle"></i> Add Expense</h3>
+            <form action="/add_expense" method="POST" enctype="multipart/form-data">
+                <input type="text" name="title" placeholder="Expense Title" required style="width:100%; margin-bottom:15px;">
+                <input type="number" name="amount" placeholder="Amount (₹)" step="0.01" required style="width:100%; margin-bottom:15px;">
+                <select name="category_id" required style="width:100%; margin-bottom:15px;">
+                    <option value="" disabled selected>Select Category</option>
+                    {% for c in categories %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="date" required style="width:100%; margin-bottom:15px;" id="expenseDate">
+                <select name="payment_method" style="width:100%; margin-bottom:15px;">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+                <input type="file" name="receipt" accept=".png,.jpg,.jpeg,.pdf" style="width:100%; margin-bottom:15px;">
+                <textarea name="notes" placeholder="Notes (Optional)" style="width:100%; margin-bottom:15px; padding:12px 20px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-family:inherit; outline:none;"></textarea>
+                <button type="submit" class="btn" style="width:100%;">Save Expense</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('#expTable').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 10
+        });
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('expenseDate').value = today;
+    });
+</script>
+{% endblock %}

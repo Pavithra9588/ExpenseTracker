@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="title fade">Budget Planning</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="warning fade"
+    style="{% if category == 'success' %}background: rgba(0, 184, 148, 0.2); color: var(--success); border-color: rgba(0, 184, 148, 0.3);{% endif %}">
+    {{ message }}
+</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="cards fade">
+    <div class="card" style="background: linear-gradient(135deg, #0984e3, #74b9ff);">
+        <span>Overall Monthly Budget ({{ current_month }})</span>
+        ₹{{ overall.amount if overall else 0 }}
+    </div>
+    <div class="card" style="background: linear-gradient(135deg, #e84393, #fd79a8);">
+        <span>Total Spent</span>
+        ₹{{ total_spent }}
+    </div>
+</div>
+
+<div style="display: flex; gap: 40px; flex-wrap: wrap;" class="fade">
+    <div style="flex: 2;">
+        <div class="glass" style="padding: 20px;">
+            <h3>Category-wise Budgets</h3>
+            <table class="display" style="width:100%; margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Month</th>
+                        <th>Budget Limit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in cat_budgets %}
+                    <tr>
+                        <td>
+                            {% if b.icon %}<i class="{{ b.icon }}" style="color: {{ b.color }}"></i>{% endif %}
+                            {{ b.name }}
+                        </td>
+                        <td>{{ b.month }}</td>
+                        <td>₹{{ b.amount }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; opacity: 0.5;">No category budgets set.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Set Budget Form -->
+    <div style="flex: 1; min-width: 300px;">
+        <div class="glass" style="padding: 30px;">
+            <h3 style="margin-bottom: 20px;"><i class="fa fa-bullseye"></i> Set Budget</h3>
+            <form action="/set_budget" method="POST">
+                <input type="month" name="month" value="{{ current_month }}" required
+                    style="width:100%; margin-bottom:15px;">
+
+                <label style="font-size: 14px; opacity: 0.8; margin-bottom: 5px; display: block;">Select Category (Leave
+                    empty for overall)</label>
+                <select name="category_id" style="width:100%; margin-bottom:15px;">
+                    <option value="">-- Overall Monthly Budget --</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="number" name="amount" placeholder="Amount (₹)" step="0.01" required
+                    style="width:100%; margin-bottom:15px;">
+                <button type="submit" class="btn" style="width:100%;">Save Budget</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
